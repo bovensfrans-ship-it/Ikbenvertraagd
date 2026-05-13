@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ik Ben Vertraagd — Treinvertragingen, Statistieken & Kans op Vertraging</title>
+<meta name="description" content="Check treinvertragingen op jouw route. NS, Arriva, Keolis, Connexxion en Syntus. Kans op vertraging vandaag, historische statistieken en direct delen via WhatsApp."/>
+
+<!-- ═══════════════════════════════════════════════════════════
+     GOOGLE ADSENSE — vervang ca-pub-XXXXXXXXXXXXXXXX
+     met jouw eigen Publisher ID van adsense.google.com
+     ═══════════════════════════════════════════════════════════ -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --y:#ffc917;--b:#00264d;--tx:#e8f4fd;--mt:#94b8d4;--dim:#4a6a80;
+  --g:#44cc88;--o:#ffaa44;--r:#ff6666;
+  --card:rgba(255,255,255,0.05);--brd:rgba(255,255,255,0.09);
+}
+body{background:var(--b);color:var(--tx);font-family:'DM Mono',monospace;min-height:100vh;}
+
+header{background:var(--y);padding:16px 28px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 24px rgba(0,0,0,.4);}
+header h1{font-family:'Syne',sans-serif;font-size:20px;color:var(--b);letter-spacing:.02em;line-height:1.1;}
+header p{font-size:10px;color:rgba(0,38,77,.55);letter-spacing:.12em;margin-top:2px;}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px;}
+
+.card{background:var(--card);border:1px solid rgba(255,201,23,.18);border-radius:14px;padding:24px;margin-bottom:22px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px;}
+label{display:flex;flex-direction:column;gap:6px;}
+.lbl{font-size:10px;letter-spacing:.14em;font-weight:500;color:var(--y);}
+.lbl.m{color:var(--mt);}
+
+/* Input + operator badge */
+.inp-wrap{position:relative;}
+input{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:11px 40px 11px 13px;color:var(--tx);font-family:inherit;font-size:14px;outline:none;width:100%;color-scheme:dark;transition:border-color .2s;}
+input:focus{border-color:rgba(255,201,23,.5);}
+.op-badge{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:600;letter-spacing:.06em;padding:2px 6px;border-radius:20px;display:none;}
+.op-NS{background:rgba(255,201,23,.18);color:#ffc917;border:1px solid rgba(255,201,23,.3);}
+.op-Arriva{background:rgba(96,170,255,.18);color:#60aaff;border:1px solid rgba(96,170,255,.3);}
+.op-Connexxion{background:rgba(68,204,136,.18);color:#44cc88;border:1px solid rgba(68,204,136,.3);}
+.op-Keolis{background:rgba(180,100,255,.18);color:#cc99ff;border:1px solid rgba(180,100,255,.3);}
+.op-Syntus{background:rgba(255,150,50,.18);color:#ffaa44;border:1px solid rgba(255,150,50,.3);}
+
+.fb{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.tw{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
+.tog{width:42px;height:23px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);position:relative;transition:background .2s;flex-shrink:0;}
+.tog.on{background:var(--y);}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:var(--mt);transition:left .2s,background .2s;}
+.tog.on::after{left:21px;background:var(--b);}
+.tl{font-size:13px;color:var(--mt);}
+.tw.on .tl{color:var(--y);}
+#searchBtn{background:var(--y);color:var(--b);border:none;border-radius:9px;padding:12px 30px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;letter-spacing:.06em;cursor:pointer;transition:opacity .2s,transform .1s;}
+#searchBtn:hover{opacity:.88;transform:translateY(-1px);}
+#searchBtn:disabled{background:#444;color:#888;cursor:not-allowed;transform:none;}
+
+/* Operator banner */
+.op-banner{border-radius:10px;padding:11px 16px;margin-bottom:16px;font-size:12px;display:flex;align-items:center;gap:10px;display:none;}
+.op-banner.show{display:flex;}
+.op-banner.NS{background:rgba(255,201,23,.07);border:1px solid rgba(255,201,23,.2);color:#ffc917;}
+.op-banner.Arriva{background:rgba(96,170,255,.07);border:1px solid rgba(96,170,255,.2);color:#60aaff;}
+.op-banner.Connexxion{background:rgba(68,204,136,.07);border:1px solid rgba(68,204,136,.2);color:#44cc88;}
+.op-banner.Keolis{background:rgba(180,100,255,.07);border:1px solid rgba(180,100,255,.2);color:#cc99ff;}
+.op-banner.Syntus{background:rgba(255,150,50,.07);border:1px solid rgba(255,150,50,.2);color:#ffaa44;}
+
+/* AdSense slots */
+.ad-slot{
+  background:rgba(0,0,0,.15);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:22px;
+  text-align:center;
+  min-height:100px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.ad-slot-label{font-size:9px;color:var(--dim);letter-spacing:.1em;margin-bottom:8px;}
+
+.err{background:rgba(255,80,80,.13);border:1px solid rgba(255,80,80,.35);border-radius:10px;padding:14px 18px;color:#ff9999;font-size:13px;margin-bottom:20px;}
+.summary{font-size:13px;color:var(--mt);margin-bottom:14px;}
+.hl{color:var(--y);font-weight:700;}.hlr{color:#ff9966;font-weight:700;}
+
+/* Stats */
+.stats-panel{background:var(--card);border:1px solid rgba(255,201,23,.25);border-radius:14px;padding:24px;margin-bottom:22px;}
+.stats-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px;}
+.stats-route{font-family:'Syne',sans-serif;font-size:17px;}
+.stats-route span{color:var(--y);}
+.stats-meta{font-size:11px;color:var(--dim);margin-top:5px;}
+.ring-wrap{position:relative;width:110px;height:110px;flex-shrink:0;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.ring-pct{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;line-height:1;}
+.ring-sub{font-size:9px;color:var(--mt);letter-spacing:.08em;margin-top:2px;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:20px;}
+.stat-box{background:rgba(0,0,0,.2);border:1px solid var(--brd);border-radius:11px;padding:13px 14px;}
+.sv{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;line-height:1;margin-bottom:4px;}
+.sk{font-size:9px;color:var(--mt);letter-spacing:.1em;}
+.chart-title{font-size:9px;letter-spacing:.14em;color:var(--mt);margin-bottom:10px;font-weight:500;}
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:72px;margin-bottom:18px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;}
+.bar-fill{width:100%;border-radius:3px 3px 0 0;min-height:3px;position:relative;}
+.bar-fill:hover .btt{display:block;}
+.btt{display:none;position:absolute;bottom:calc(100%+5px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.9);color:var(--tx);font-size:10px;padding:3px 8px;border-radius:5px;white-space:nowrap;z-index:10;}
+.bar-lbl{font-size:9px;color:var(--dim);}
+.hour-chart{display:flex;align-items:flex-end;gap:2px;height:52px;margin-bottom:6px;}
+.hbar{flex:1;border-radius:2px 2px 0 0;min-height:2px;position:relative;}
+.hbar:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100%+4px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.9);color:var(--tx);font-size:10px;padding:3px 7px;border-radius:5px;white-space:nowrap;z-index:10;}
+.hour-labels{display:flex;justify-content:space-between;margin-bottom:4px;}
+.hl-item{font-size:8px;color:var(--dim);}
+
+/* Results */
+.results-table{background:var(--card);border:1px solid var(--brd);border-radius:13px;overflow:hidden;margin-bottom:22px;}
+.th{display:grid;grid-template-columns:68px 1fr 88px 115px;padding:11px 18px;background:rgba(0,0,0,.28);font-size:10px;letter-spacing:.14em;color:var(--mt);}
+.tr{display:grid;grid-template-columns:68px 1fr 88px 115px;padding:13px 18px;border-top:1px solid rgba(255,255,255,.05);align-items:center;}
+.tr.cc{background:rgba(255,60,60,.07);}
+.tr.dd{background:rgba(255,150,50,.07);}
+.tr.alt{background:rgba(255,255,255,.022);}
+.ct{font-size:17px;font-weight:700;}
+.cd{font-size:13px;color:#c8dff0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px;}
+.cy{font-size:11px;color:#607a90;}
+.cs{font-size:12px;font-weight:600;}
+.empty{padding:32px;text-align:center;color:var(--mt);font-size:14px;}
+
+/* Share */
+.share-panel{background:var(--card);border:1px solid rgba(255,201,23,.22);border-radius:14px;padding:22px;margin-bottom:22px;}
+.share-title{font-size:10px;letter-spacing:.18em;color:var(--y);font-weight:500;margin-bottom:16px;}
+.share-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px;margin-bottom:16px;}
+.sb{border-radius:11px;padding:13px 8px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;transition:filter .15s,transform .1s;border-width:1px;border-style:solid;}
+.sb:hover{filter:brightness(1.3);transform:translateY(-2px);}
+.si{font-size:24px;line-height:1;}
+.sh{font-size:11px;color:var(--dim);line-height:1.9;border-top:1px solid rgba(255,255,255,.06);padding-top:14px;}
+.sh strong{color:#5a8aaa;}
+.foot{font-size:11px;color:var(--dim);text-align:center;margin-top:8px;}
+.cg{color:var(--g)}.co{color:var(--o)}.cy2{color:#ffdd88}.cr{color:var(--r);}
+
+@media(max-width:500px){
+  .g2,.g3{grid-template-columns:1fr;}
+  .th,.tr{grid-template-columns:60px 1fr 100px;}
+  .cy{display:none;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="font-size:30px">🚆</div>
+  <div>
+    <h1>IK BEN VERTRAAGD</h1>
+    <p>ikbenvertraagd.nl</p>
+  </div>
+</header>
+
+<main>
+  <!-- Zoekformulier -->
+  <div class="card">
+    <div class="g2">
+      <label>
+        <span class="lbl">VAN STATION</span>
+        <div class="inp-wrap">
+          <input id="from" value="GDM" placeholder="bijv. GDM of Geldermalsen" autocomplete="off"/>
+          <div class="op-badge" id="fromBadge"></div>
+        </div>
+      </label>
+      <label>
+        <span class="lbl">NAAR STATION</span>
+        <div class="inp-wrap">
+          <input id="to" value="UT" placeholder="bijv. UT of Utrecht" autocomplete="off"/>
+          <div class="op-badge" id="toBadge"></div>
+        </div>
+      </label>
+    </div>
+    <div class="g3">
+      <label><span class="lbl">DATUM</span>
+        <input type="date" id="date"/></label>
+      <label><span class="lbl m">VANAF (opt.)</span>
+        <input type="time" id="tFrom"/></label>
+      <label><span class="lbl m">T/M (opt.)</span>
+        <input type="time" id="tTo"/></label>
+    </div>
+    <div class="fb">
+      <div class="tw" id="togWrap">
+        <div class="tog" id="tog"></div>
+        <span class="tl">Alleen vertraagd / opgeheven</span>
+      </div>
+      <button id="searchBtn">ZOEKEN</button>
+    </div>
+  </div>
+
+  <div id="errBox" class="err" style="display:none"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       ADVERTENTIE SLOT 1 — tussen formulier en stats
+       Vervang data-ad-client en data-ad-slot met
+       jouw eigen waarden van Google AdSense
+       ═══════════════════════════════════════════════ -->
+  <div class="ad-slot" id="adSlot1" style="display:none">
+    <div class="ad-slot-label">ADVERTENTIE</div>
+    <ins class="adsbygoogle"
+         style="display:block;width:100%;min-height:90px"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="1111111111"
+         data-ad-format="horizontal"
+         data-full-width-responsive="true"></ins>
+  </div>
+
+  <div id="opBanner" class="op-banner"></div>
+  <div id="results"></div>
+</main>
+
+<canvas id="expCanvas" style="display:none"></canvas>
+
+<script>
+// ── Stationscode lookup (naam → code) ─────────────────────────────────────────
+const STATION_NAMES = {
+  'amsterdam':'ASD','amsterdam centraal':'ASD','utrecht':'UT','utrecht centraal':'UT',
+  'geldermalsen':'GDM','den haag':'GVC','den haag centraal':'GVC',
+  'rotterdam':'RTD','rotterdam centraal':'RTD','eindhoven':'EHV','tilburg':'TB',
+  'breda':'BD','arnhem':'AH','arnhem centraal':'AH','nijmegen':'NM','zwolle':'ZL',
+  'groningen':'GN','leeuwarden':'LW','enschede':'ES','maastricht':'MT',
+  'haarlem':'HLM','leiden':'LD','leiden centraal':'LD','delft':'DT','gouda':'GD',
+  'amersfoort':'AMRSF','apeldoorn':'APD','deventer':'DV','venlo':'VL',
+  'roermond':'RMD','sittard':'STD','den bosch':'HT','hertogenbosch':'HT',
+  "'s-hertogenbosch":'HT','almere':'ALMC','almere centraal':'ALMC',
+  'lelystad':'LLD','alkmaar':'AKM','hoorn':'HN','zaandam':'ZD',
+  'schiphol':'SHL','hilversum':'HVS','culemborg':'CLB','tiel':'TL',
+  'zaltbommel':'ZBM','gorinchem':'GC','roosendaal':'RSD',
+  'vlissingen':'VS','middelburg':'MB','goes':'GS',
+  'sneek':'SNK','heerenveen':'HRL','franeker':'FRA','harlingen':'HDB',
+  'drachten':'DRON','assen':'ASS','winschoten':'WDN','veendam':'HVSP',
+};
+
+const OPERATOR_COLORS = {
+  NS:'#ffc917', Arriva:'#60aaff', Connexxion:'#44cc88',
+  Keolis:'#cc99ff', Syntus:'#ffaa44'
+};
+
+const OPERATOR_ICONS = {
+  NS:'🚆', Arriva:'🚌', Connexxion:'🚃', Keolis:'🚋', Syntus:'🚄'
+};
+
+function resolveStation(input) {
+  const lower = input.toLowerCase().trim();
+  return STATION_NAMES[lower] || input.trim().toUpperCase();
+}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let onlyDelayed=false, lastFrom='', lastTo='', lastDate='';
+let lastRows=[], lastStats=null, lastOperator='NS';
+
+document.getElementById('date').value = new Date().toISOString().slice(0,10);
+
+// Toggle
+const togWrap=document.getElementById('togWrap'), tog=document.getElementById('tog');
+togWrap.addEventListener('click',()=>{
+  onlyDelayed=!onlyDelayed;
+  tog.classList.toggle('on',onlyDelayed);
+  togWrap.classList.toggle('on',onlyDelayed);
+});
+
+// Live operator badge bij typen
+document.getElementById('from').addEventListener('input', e => updateBadge('from', e.target.value));
+document.getElementById('to').addEventListener('input', e => updateBadge('to', e.target.value));
+
+async function updateBadge(field, value) {
+  if (value.length < 2) return;
+  const code = resolveStation(value);
+  try {
+    const r = await fetch(`/api/operator/${code}`);
+    const d = await r.json();
+    const badge = document.getElementById(field+'Badge');
+    badge.textContent = d.operator;
+    badge.className = `op-badge op-${d.operator}`;
+    badge.style.display = 'block';
+  } catch(e) {}
+}
+
+// ── Search ────────────────────────────────────────────────────────────────────
+document.getElementById('searchBtn').addEventListener('click', doSearch);
+
+async function doSearch() {
+  const fromRaw = document.getElementById('from').value.trim();
+  const toRaw   = document.getElementById('to').value.trim();
+  const date    = document.getElementById('date').value;
+  const tFrom   = document.getElementById('tFrom').value;
+  const tTo     = document.getElementById('tTo').value;
+
+  if (!fromRaw) return showErr('Vul een vertrekstation in.');
+
+  const from = resolveStation(fromRaw);
+  const to   = resolveStation(toRaw);
+  lastFrom=from; lastTo=to; lastDate=date;
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled=true; btn.textContent='LADEN...';
+  hideErr();
+  document.getElementById('results').innerHTML =
+    '<div style="text-align:center;padding:40px;color:#4a7090;font-size:13px">⏳ Data ophalen...</div>';
+  document.getElementById('opBanner').className='op-banner';
+
+  try {
+    const [disrRes, statsRes] = await Promise.allSettled([
+      fetch(`/api/disruptions/${from}`).then(r=>r.json()),
+      fetch(`/api/stats?from=${from}&to=${to}`).then(r=>r.json())
+    ]);
+
+    const disrData  = disrRes.status==='fulfilled' ? disrRes.value : {};
+    const operator  = disrData.operator || 'NS';
+    const disruptions = disrData.disruptions || (Array.isArray(disrData)?disrData:[]);
+    const stats     = statsRes.status==='fulfilled' && !statsRes.value.error ? statsRes.value : null;
+
+    lastOperator = operator;
+    lastStats = stats;
+
+    // Show operator banner
+    const banner = document.getElementById('opBanner');
+    banner.className = `op-banner ${operator} show`;
+    banner.innerHTML = `${OPERATOR_ICONS[operator]} <strong>${operator}</strong> — vertraging & statistieken voor dit traject`;
+
+    // Show ad slot 1 after first search
+    const ad1 = document.getElementById('adSlot1');
+    if (ad1.style.display === 'none') {
+      ad1.style.display = 'block';
+      try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch(e){}
+    }
+
+    let rows = processDisruptions(disruptions, to, date, tFrom, tTo);
+    lastRows = rows;
+    if (onlyDelayed) rows = rows.filter(r=>r.impact>0||r.cancelled);
+
+    renderAll(rows, stats, from, to, date, operator);
+
+  } catch(e) {
+    showErr('⚠️ '+e.message);
+    document.getElementById('results').innerHTML='';
+  }
+
+  btn.disabled=false; btn.textContent='ZOEKEN';
+}
+
+// ── Process disruptions ───────────────────────────────────────────────────────
+function processDisruptions(data, toFilter, date, tFrom, tTo) {
+  let items = Array.isArray(data)?data:(data.payload||data.disruptions||[]);
+  let rows = items.map(d=>{
+    const title    = d.title||d.header||d.description||'Storing';
+    const type     = d.type||d.disruptionType||'';
+    const start    = d.start||d.startTime||'';
+    const impact   = d.impact?.maximumDelayInMinutes||d.delay||0;
+    const cancelled= type?.toLowerCase().includes('cancel')||
+      title.toLowerCase().includes('opgeheven')||title.toLowerCase().includes('rijdt niet');
+    const startTime= start?new Date(start).toTimeString().slice(0,5):'';
+    const startDate= start?new Date(start).toISOString().slice(0,10):'';
+    return {title,type,start,impact,cancelled,startTime,startDate};
+  });
+  if(date) rows=rows.filter(r=>!r.startDate||r.startDate===date);
+  if(toFilter){const n=toFilter.toLowerCase();rows=rows.filter(r=>r.title.toLowerCase().includes(n)||!n);}
+  if(tFrom) rows=rows.filter(r=>!r.startTime||r.startTime>=tFrom);
+  if(tTo)   rows=rows.filter(r=>!r.startTime||r.startTime<=tTo);
+  return rows;
+}
+
+// ── Render all ────────────────────────────────────────────────────────────────
+function renderAll(rows, stats, from, to, date, operator) {
+  let html='';
+
+  if(stats&&!stats.building) html+=buildStatsPanel(stats,from,to,operator);
+  else if(stats?.building) html+=`<div class="card" style="text-align:center;color:var(--mt);font-size:13px;padding:20px">⏳ Statistieken worden berekend (eerste keer ~30 sec)...</div>`;
+
+  const delayed=rows.filter(r=>r.impact>0||r.cancelled).length;
+  html+=`<div class="summary"><span class="hl">${rows.length}</span> storing(en) gevonden
+    ${delayed>0?`· <span class="hlr">${delayed}</span> vertraagd/opgeheven`:''}</div>`;
+
+  html+=`<div class="results-table">
+    <div class="th"><div>TIJD</div><div>OMSCHRIJVING</div><div>TYPE</div><div>IMPACT</div></div>`;
+
+  if(rows.length===0){
+    html+=`<div class="empty">✅ Geen storingen gevonden voor ${from} → ${to} op ${date}.</div>`;
+  } else {
+    rows.forEach((r,i)=>{
+      const cls=r.cancelled?'cc':r.impact>4?'dd':i%2?'alt':'';
+      const imp=r.cancelled?`<span class="cr">❌ OPGEHEVEN</span>`
+        :r.impact>4?`<span class="co">⚠️ +${r.impact} min</span>`
+        :r.impact>0?`<span class="cy2">+${r.impact} min</span>`
+        :`<span class="cg">ℹ️ storing</span>`;
+      html+=`<div class="tr ${cls}">
+        <div class="ct ${r.cancelled?'cr':r.impact>4?'co':''}">${r.startTime||'—'}</div>
+        <div class="cd">${r.title}</div>
+        <div class="cy">${r.type||'—'}</div>
+        <div class="cs">${imp}</div></div>`;
+    });
+  }
+  html+=`</div>`;
+
+  // ═══════════════════════════════════════════════
+  // ADVERTENTIE SLOT 2 — tussen resultaten en share
+  // ═══════════════════════════════════════════════
+  html+=`<div class="ad-slot">
+    <div class="ad-slot-label">ADVERTENTIE</div>
+    <ins class="adsbygoogle"
+         style="display:block;width:100%;min-height:90px"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="2222222222"
+         data-ad-format="horizontal"
+         data-full-width-responsive="true"></ins>
+  </div>`;
+
+  html+=buildSharePanel();
+  html+=`<div class="foot">Data: ${operator==='NS'?'NS Disruptions API':'rijdendetreinen.nl'} + rijdendetreinen.nl open data · ${date}</div>`;
+
+  document.getElementById('results').innerHTML=html;
+
+  // Init ad slot 2
+  try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch(e){}
+
+  attachShareHandlers();
+  if(stats&&!stats.building) renderCharts(stats);
+}
+
+// ── Stats panel ───────────────────────────────────────────────────────────────
+function buildStatsPanel(s,from,to,operator) {
+  const chance=s.todayChance??(100-s.pctOnTime);
+  const cc=chance<15?'#44cc88':chance<35?'#ffaa44':'#ff6666';
+  const r=42, circ=2*Math.PI*r, dash=circ*(1-chance/100);
+  const opColor=OPERATOR_COLORS[operator]||'#ffc917';
+
+  return `<div class="stats-panel">
+    <div class="stats-header">
+      <div>
+        <div class="stats-route"><span>${from}</span> → <span>${to}</span></div>
+        <div class="stats-meta">${OPERATOR_ICONS[operator]} ${operator} · ${s.totalTrips.toLocaleString('nl')} ritten · afgelopen 2 maanden</div>
+      </div>
+      <div class="ring-wrap">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10"/>
+          <circle cx="55" cy="55" r="${r}" fill="none" stroke="${cc}" stroke-width="10"
+            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-label">
+          <div class="ring-pct" style="color:${cc}">${chance}%</div>
+          <div class="ring-sub">KANS VANDAAG</div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="sv cg">${s.pctOnTime}%</div><div class="sk">OP TIJD</div></div>
+      <div class="stat-box"><div class="sv co">${s.avgDelay} min</div><div class="sk">GEM. VERTRAGING</div></div>
+      <div class="stat-box"><div class="sv cr">${Math.round(s.totalCancelled/s.totalTrips*100)}%</div><div class="sk">OPGEHEVEN</div></div>
+      <div class="stat-box"><div class="sv" style="color:#cc99ff;font-size:15px">${s.worstDay}</div><div class="sk">SLECHTSTE DAG</div></div>
+      <div class="stat-box"><div class="sv" style="color:#60aaff">${s.worstHour}:00</div><div class="sk">SLECHTSTE UUR</div></div>
+    </div>
+    <div class="chart-title">VERTRAGING PER DAG VAN DE WEEK (%)</div>
+    <div class="bar-chart" id="chartDow"></div>
+    <div class="chart-title">VERTRAGING PER UUR (%)</div>
+    <div class="hour-chart" id="chartHour"></div>
+    <div class="hour-labels">
+      <span class="hl-item">00:00</span><span class="hl-item">06:00</span>
+      <span class="hl-item">12:00</span><span class="hl-item">18:00</span><span class="hl-item">23:00</span>
+    </div>
+  </div>`;
+}
+
+function renderCharts(s) {
+  const dowEl=document.getElementById('chartDow');
+  if(!dowEl) return;
+  const maxD=Math.max(...s.byDow.map(d=>d.pctDelay),1);
+  dowEl.innerHTML=s.byDow.map(d=>{
+    const h=Math.max(4,Math.round(d.pctDelay/maxD*68));
+    const c=d.pctDelay<15?'#44cc88':d.pctDelay<30?'#ffaa44':'#ff6666';
+    return `<div class="bar-col">
+      <div class="bar-fill" style="height:${h}px;background:${c}"><div class="btt">${d.day}: ${d.pctDelay}%</div></div>
+      <div class="bar-lbl">${d.dayShort}</div></div>`;
+  }).join('');
+
+  const hourEl=document.getElementById('chartHour');
+  if(!hourEl) return;
+  const maxH=Math.max(...s.byHour.map(h=>h.pctDelay),1);
+  hourEl.innerHTML=s.byHour.map(h=>{
+    const ht=Math.max(2,Math.round(h.pctDelay/maxH*48));
+    const c=h.pctDelay<15?'rgba(68,204,136,.7)':h.pctDelay<30?'rgba(255,170,68,.8)':'rgba(255,102,102,.85)';
+    return `<div class="hbar" style="height:${ht}px;background:${c}" data-tip="${h.hour}:00 — ${h.pctDelay}%"></div>`;
+  }).join('');
+}
+
+// ── Share ─────────────────────────────────────────────────────────────────────
+function buildSharePanel() {
+  return `<div class="share-panel">
+    <div class="share-title">📤 DELEN VIA</div>
+    <div class="share-grid">
+      <button class="sb" id="bWa" style="background:rgba(37,211,102,.12);border-color:rgba(37,211,102,.35);color:#25d366"><span class="si">💬</span><span>WhatsApp</span></button>
+      <button class="sb" id="bMail" style="background:rgba(96,170,255,.12);border-color:rgba(96,170,255,.35);color:#60aaff"><span class="si">✉️</span><span>Mail</span></button>
+      <button class="sb" id="bX" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2);color:#e8f4fd"><span class="si" style="font-size:20px;font-weight:700">𝕏</span><span>X</span></button>
+      <button class="sb" id="bLi" style="background:rgba(10,102,194,.18);border-color:rgba(70,140,255,.4);color:#70b0ff"><span class="si" style="font-size:18px;font-weight:800">in</span><span>LinkedIn</span></button>
+      <button class="sb" id="bTg" style="background:rgba(41,182,246,.12);border-color:rgba(41,182,246,.35);color:#29b6f6"><span class="si">✈️</span><span>Telegram</span></button>
+      <button class="sb" id="bCopy" style="background:rgba(255,201,23,.1);border-color:rgba(255,201,23,.3);color:#ffc917"><span class="si">📋</span><span>Kopieer</span></button>
+      <button class="sb" id="bImg" style="background:rgba(180,100,255,.12);border-color:rgba(180,100,255,.35);color:#cc99ff"><span class="si">🖼️</span><span>PNG</span></button>
+    </div>
+    <div class="sh">
+      <strong>WhatsApp / Telegram</strong> → opent app, jij kiest naar wie<br>
+      <strong>Mail</strong> → opent mailapp met tekst klaar<br>
+      <strong>X / LinkedIn</strong> → opent met bericht ingevuld<br>
+      <strong>PNG</strong> → plaatje voor Instagram, Stories etc.
+    </div>
+  </div>`;
+}
+
+const SITE_URL = 'https://ikbenvertraagd.nl';
+const SITE_NAME = 'ikbenvertraagd.nl';
+
+function buildText(short=false) {
+  const rows=short?lastRows.slice(0,10):lastRows;
+  let t=`🚆 Ik ben vertraagd! ${lastFrom} → ${lastTo}\n📅 ${lastDate}\n`;
+  if(lastStats&&!lastStats.building){
+    const ch=lastStats.todayChance??(100-lastStats.pctOnTime);
+    t+=`📊 Kans op vertraging vandaag: ${ch}%  |  Op tijd: ${lastStats.pctOnTime}%\n`;
+  }
+  t+='─'.repeat(34)+'\n';
+  t+=rows.map(r=>{
+    const ic=r.cancelled?'❌':r.impact>4?'⚠️':'ℹ️';
+    const d=r.cancelled?'OPGEHEVEN':r.impact>0?`+${r.impact} min`:'storing';
+    return `${ic} ${r.startTime||'--:--'}  ${r.title.slice(0,26).padEnd(26)}  ${d}`;
+  }).join('\n');
+  if(short&&lastRows.length>10) t+=`\n...en ${lastRows.length-10} meer`;
+  t+=`\n\n👉 ${SITE_URL}`;
+  return t;
+}
+
+function attachShareHandlers() {
+  // WhatsApp — tekst + link
+  document.getElementById('bWa')?.addEventListener('click',()=>
+    window.open(`https://wa.me/?text=${encodeURIComponent(buildText(true))}`,'_blank'));
+
+  // Mail — onderwerp + volledige tekst + link
+  document.getElementById('bMail')?.addEventListener('click',()=>{
+    const subj=encodeURIComponent(`🚆 Ik ben vertraagd! ${lastFrom}→${lastTo} · ${lastDate}`);
+    window.open(`mailto:?subject=${subj}&body=${encodeURIComponent(buildText())}`,'_blank');
+  });
+
+  // X — korte pakkende tweet + klikbare link (verschijnt als kaart)
+  document.getElementById('bX')?.addEventListener('click',()=>{
+    const ch=lastStats?(lastStats.todayChance??(100-lastStats.pctOnTime)):null;
+    const extra=ch?` Kans: ${ch}% 📊`:'';
+    const tweet=`🚆 Weer vertraagd: ${lastFrom}→${lastTo} op ${lastDate}.${extra}\nCheck jouw route op ${SITE_URL}`;
+    window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(tweet)}`,'_blank');
+  });
+
+  // LinkedIn — professionele toon + link als preview
+  document.getElementById('bLi')?.addEventListener('click',()=>{
+    const ch=lastStats?(lastStats.todayChance??(100-lastStats.pctOnTime)):null;
+    const txt=`🚆 Treinvertragingen ${lastFrom} → ${lastTo} op ${lastDate}`
+      +(ch?`\nKans op vertraging vandaag: ${ch}% — via historische data`:'')
+      +`\n\nCheck jouw eigen route: ${SITE_URL}`;
+    // LinkedIn shareArticle met url voor preview-kaart
+    window.open(`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(SITE_URL)}&title=${encodeURIComponent(`Treinvertragingen ${lastFrom}→${lastTo}`)}&summary=${encodeURIComponent(txt)}`,'_blank');
+  });
+
+  // Telegram — tekst + link
+  document.getElementById('bTg')?.addEventListener('click',()=>
+    window.open(`https://t.me/share/url?url=${encodeURIComponent(SITE_URL)}&text=${encodeURIComponent(buildText(true))}`,'_blank'));
+
+  // Kopieer
+  document.getElementById('bCopy')?.addEventListener('click',()=>{
+    navigator.clipboard.writeText(buildText());
+    const b=document.getElementById('bCopy');
+    b.querySelector('span:last-child').textContent='✓ Gekopieerd!';
+    b.style.color='#88ffaa';
+    setTimeout(()=>{b.querySelector('span:last-child').textContent='Kopieer';b.style.color='#ffc917';},2500);
+  });
+
+  document.getElementById('bImg')?.addEventListener('click',generateImage);
+}
+
+// ── QR-code generator (geen externe library nodig) ────────────────────────────
+// Minimalistische QR die ikbenvertraagd.nl encode via Google Charts API
+function drawQR(ctx, x, y, size) {
+  // Gebruik een off-screen image via Google Charts QR API
+  return new Promise(resolve => {
+    const qrUrl = `https://chart.googleapis.com/chart?cht=qr&chs=${size}x${size}&chl=${encodeURIComponent(SITE_URL)}&chco=e8f4fd|00264d&chld=M|1`;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      // Witte achtergrond voor QR
+      ctx.fillStyle = '#e8f4fd';
+      ctx.beginPath();
+      ctx.roundRect(x-4, y-4, size+8, size+16, 6);
+      ctx.fill();
+      ctx.drawImage(img, x, y, size, size);
+      // Label onder QR
+      ctx.fillStyle = '#00264d';
+      ctx.font = `bold 9px "Courier New"`;
+      ctx.textAlign = 'center';
+      ctx.fillText('SCAN MIJ', x+size/2, y+size+11);
+      ctx.textAlign = 'left';
+      resolve();
+    };
+    img.onerror = () => {
+      // Fallback: teken simpel kader met tekst
+      ctx.fillStyle = 'rgba(255,201,23,0.15)';
+      ctx.fillRect(x, y, size, size);
+      ctx.strokeStyle = '#ffc917';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, size, size);
+      ctx.fillStyle = '#ffc917';
+      ctx.font = `bold 10px "Courier New"`;
+      ctx.textAlign = 'center';
+      ctx.fillText(SITE_NAME, x+size/2, y+size/2+4);
+      ctx.textAlign = 'left';
+      resolve();
+    };
+    img.src = qrUrl;
+  });
+}
+
+// ── Canvas export ─────────────────────────────────────────────────────────────
+async function generateImage() {
+  const btn = document.getElementById('bImg');
+  if(btn){ btn.querySelector('span:last-child').textContent='Bezig...'; }
+
+  const canvas=document.getElementById('expCanvas');
+  const s=lastStats, rows=lastRows;
+  const QR=80, rowH=40, PX=32, W=740;
+  const sH=s?160:0;
+  const footH=QR+28+20; // footer met QR
+  const H=130+sH+Math.max(rows.length,1)*rowH+footH;
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+
+  // BG
+  ctx.fillStyle='#00264d'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,0.018)'; ctx.lineWidth=1;
+  for(let y=0;y<H;y+=22){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Header geel
+  const g=ctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'#ffc917'); g.addColorStop(1,'#ffe066');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,62);
+  ctx.fillStyle='#00264d';
+  ctx.font='bold 21px "Courier New"'; ctx.fillText('🚆  IK BEN VERTRAAGD',PX,38);
+  ctx.font='bold 11px "Courier New"'; ctx.fillText('ikbenvertraagd.nl',W-PX-160,38);
+
+  // Route + datum
+  ctx.fillStyle='#fff'; ctx.font='bold 17px "Courier New"';
+  ctx.fillText(`${lastFrom.toUpperCase()}  →  ${lastTo.toUpperCase()}`,PX,90);
+  ctx.fillStyle='#94b8d4'; ctx.font='12px "Courier New"';
+  ctx.fillText(`${lastDate}  ·  ${OPERATOR_ICONS[lastOperator]||'🚆'} ${lastOperator}`,PX,108);
+
+  // Stats blok
+  let y0=124;
+  if(s){
+    const ch=s.todayChance??(100-s.pctOnTime);
+    const cc=ch<15?'#44cc88':ch<35?'#ffaa44':'#ff6666';
+    ctx.fillStyle='rgba(255,201,23,0.06)'; ctx.fillRect(0,y0,W,sH);
+    ctx.strokeStyle='rgba(255,201,23,0.15)'; ctx.lineWidth=1;
+    ctx.strokeRect(0,y0,W,sH);
+    ctx.font='bold 42px "Courier New"'; ctx.fillStyle=cc;
+    ctx.fillText(`${ch}%`,PX,y0+56);
+    ctx.font='11px "Courier New"'; ctx.fillStyle='#94b8d4';
+    ctx.fillText('KANS OP VERTRAGING VANDAAG',PX,y0+74);
+    [[`✅ Op tijd: ${s.pctOnTime}%`,'#44cc88'],[`⏱ Gem: ${s.avgDelay} min`,'#ffaa44'],
+     [`❌ Opgeheven: ${Math.round(s.totalCancelled/s.totalTrips*100)}%`,'#ff6666'],
+     [`📅 Slechtste: ${s.worstDay}`,'#cc99ff']].forEach(([t,c],i)=>{
+      ctx.fillStyle=c; ctx.font='13px "Courier New"';
+      ctx.fillText(t,PX+(i%2)*310,y0+100+Math.floor(i/2)*22);
+    });
+    // Dag-staafjes
+    const bW=26,bGap=5,bX0=W-PX-7*(bW+bGap);
+    const maxP=Math.max(...s.byDow.map(d=>d.pctDelay),1);
+    s.byDow.forEach((d,i)=>{
+      const bh=Math.max(4,Math.round(d.pctDelay/maxP*74));
+      ctx.fillStyle=d.pctDelay<15?'#44cc88':d.pctDelay<30?'#ffaa44':'#ff6666';
+      ctx.fillRect(bX0+i*(bW+bGap),y0+sH-30-bh,bW,bh);
+      ctx.fillStyle='#4a6a80'; ctx.font='9px "Courier New"';
+      ctx.fillText(['zo','ma','di','wo','do','vr','za'][i],bX0+i*(bW+bGap)+4,y0+sH-13);
+    });
+    y0+=sH;
+  }
+
+  // Kolom headers
+  ctx.fillStyle='#4a7090'; ctx.font='bold 10px "Courier New"';
+  ['TIJD','OMSCHRIJVING','TYPE','IMPACT'].forEach((h,i)=>ctx.fillText(h,PX+[0,78,400,560][i],y0+14));
+  ctx.strokeStyle='rgba(255,201,23,0.4)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(PX,y0+20); ctx.lineTo(W-PX,y0+20); ctx.stroke();
+  y0+=22;
+
+  // Rijen
+  (rows.length?rows:[{title:'Geen storingen gevonden',type:'',startTime:'',impact:0,cancelled:false}])
+  .forEach((r,i)=>{
+    const ry=y0+i*rowH;
+    if(r.cancelled){ctx.fillStyle='rgba(255,60,60,.09)';ctx.fillRect(0,ry,W,rowH);}
+    else if(r.impact>4){ctx.fillStyle='rgba(255,150,50,.09)';ctx.fillRect(0,ry,W,rowH);}
+    else if(i%2){ctx.fillStyle='rgba(255,255,255,.025)';ctx.fillRect(0,ry,W,rowH);}
+    ctx.strokeStyle='rgba(255,255,255,.04)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(PX,ry+rowH-1); ctx.lineTo(W-PX,ry+rowH-1); ctx.stroke();
+    const my=ry+rowH/2+5;
+    ctx.font='bold 15px "Courier New"';
+    ctx.fillStyle=r.cancelled?'#ff6666':r.impact>4?'#ffaa44':'#e8f4fd';
+    ctx.fillText(r.startTime||'--',PX,my);
+    ctx.font='13px "Courier New"'; ctx.fillStyle='#c8dff0';
+    ctx.fillText((r.title||'').slice(0,28),PX+78,my);
+    ctx.font='11px "Courier New"'; ctx.fillStyle='#506880';
+    ctx.fillText((r.type||'').slice(0,14),PX+400,my);
+    ctx.font='bold 13px "Courier New"';
+    if(r.cancelled){ctx.fillStyle='#ff6666';ctx.fillText('OPGEHEVEN',PX+560,my);}
+    else if(r.impact>4){ctx.fillStyle='#ffaa44';ctx.fillText(`+${r.impact} min`,PX+560,my);}
+    else if(r.impact>0){ctx.fillStyle='#ffdd88';ctx.fillText(`+${r.impact} min`,PX+560,my);}
+    else{ctx.fillStyle='#44cc88';ctx.fillText('storing',PX+560,my);}
+  });
+
+  // ── Footer met QR-code ────────────────────────────────────────────────────
+  const fy=y0+Math.max(rows.length,1)*rowH;
+
+  // Footer achtergrond
+  ctx.fillStyle='rgba(0,0,0,0.2)';
+  ctx.fillRect(0,fy,W,footH);
+  ctx.strokeStyle='rgba(255,201,23,0.2)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,fy); ctx.lineTo(W,fy); ctx.stroke();
+
+  // Tekst links
+  ctx.fillStyle='#94b8d4'; ctx.font='12px "Courier New"';
+  ctx.fillText('Check jouw route op:', PX, fy+24);
+  ctx.fillStyle='#ffc917'; ctx.font='bold 18px "Courier New"';
+  ctx.fillText('ikbenvertraagd.nl', PX, fy+48);
+  ctx.fillStyle='#4a6a80'; ctx.font='11px "Courier New"';
+  ctx.fillText('NS · Arriva · Keolis · Connexxion · Syntus', PX, fy+68);
+  ctx.fillText(`Data: rijdendetreinen.nl · ${lastDate}`, PX, fy+86);
+
+  // QR-code rechts
+  await drawQR(ctx, W-PX-QR, fy+10, QR);
+
+  // Download
+  if(btn){ btn.querySelector('span:last-child').textContent='PNG'; }
+  const link=document.createElement('a');
+  link.download=`ikbenvertraagd-${lastFrom}-${lastTo}-${lastDate}.png`;
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+}
+
+function showErr(m){const e=document.getElementById('errBox');e.textContent=m;e.style.display='block';}
+function hideErr(){document.getElementById('errBox').style.display='none';}
+</script>
+</body>
+</html>
